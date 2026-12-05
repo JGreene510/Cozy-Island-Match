@@ -2,7 +2,7 @@
 
 A relaxing match-three puzzle game with a cozy island look, 90-second rounds, 3 hearts, and a 1-up every 5,000 bells. Music and sound effects are generated live in your browser.
 
-**▶ Play it:** `https://YOUR-USERNAME.github.io/cozy-island-match/` *(replace YOUR-USERNAME after you follow [GITHUB_GUIDE.md](GITHUB_GUIDE.md))*
+**▶ Play it:** `https://jgreene510.github.io/cozy-island-match/`
 
 | Title screen | Gameplay | Round clear |
 |---|---|---|
