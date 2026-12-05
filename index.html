@@ -62,13 +62,13 @@ button#theme{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="title" class="screen show">
   <div class="bob">🏝️</div>
-  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p id="wx" style="font-size:.9rem;margin:2px 0 6px"></p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><button class="btn" id="play">Play</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
+  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p id="wx" style="font-size:.9rem;margin:2px 0 6px"></p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><p id="bests" style="font-size:.85rem;margin:2px 0 4px;opacity:.85"></p><button class="btn" id="play">Play</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
   <div class="foot">Made with AI, Directed by John Greene, Dedicated to DBG.</div>
 </div>
 
 <div id="game" class="screen">
   <div class="hud">
-    <div class="pill"><small>Bells</small>🔔 <span id="score">0</span></div>
+    <div class="pill"><small>Bells</small>🔔 <span id="score">0</span><small>Best <span id="best">0</span></small></div>
     <div class="pill" id="timePill"><small>Time</small><span id="time">90</span>s</div>
     <div class="pill"><small>Hearts</small>❤️ ×<span id="lives">3</span></div>
   </div>
@@ -125,6 +125,10 @@ shuffle:function(){if(!ctx)return;var t=ctx.currentTime,o=ctx.createOscillator()
 };
 document.addEventListener('visibilitychange',function(){if(ctx)document.hidden?ctx.suspend():ctx.resume()});
 return S})();
+var bestScore=0,startBest=0,newRec=false;
+function getBest(n){try{return +localStorage.getItem('cim-best-'+n)||0}catch(e){return 0}}
+function setBest(n,v){try{localStorage.setItem('cim-best-'+n,v)}catch(e){}}
+function showBests(){var b=getBest(N),e=$('bests');if(e)e.textContent=b?'Best on '+N+'×'+N+': 🔔 '+b.toLocaleString():'No score yet on '+N+'×'+N}
 var N=10,TYPES=['🍎','🍊','🍐','🍑','🍒','🍃'];
 var $=function(i){return document.getElementById(i)},boardEl=$('board');
 var grid=[],busy=false,running=false,sel=null,score=0,lives=3,round=1,roundScore=0,goal=1200,timeLeft=90,nextUp=5000,best=0,last=0,down=null;
@@ -156,13 +160,13 @@ function hasMove(){
 }
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},1700)}
 function hud(){
-  $('score').textContent=score.toLocaleString();$('lives').textContent=lives;$('time').textContent=Math.ceil(timeLeft);
+  $('score').textContent=score.toLocaleString();$('best').textContent=bestScore.toLocaleString();$('lives').textContent=lives;$('time').textContent=Math.ceil(timeLeft);
   $('timePill').classList.toggle('low',timeLeft<=10&&running);
   $('bar').style.width=Math.min(100,roundScore/goal*100)+'%';
   $('goalTxt').textContent='Round '+round+' goal: '+Math.min(roundScore,goal)+' / '+goal+' bells';
 }
 function addScore(g){
-  score+=g;roundScore+=g;
+  score+=g;roundScore+=g;if(score>bestScore){if(!newRec&&startBest>0)toast('New best! 🏆');newRec=true;bestScore=score;setBest(N,score)}
   while(score>=nextUp){lives++;nextUp+=5000;toast('1UP! Extra heart ❤️');Snd.oneup()}
   hud();
 }
@@ -224,12 +228,12 @@ function showOv(title,msg,btns){
   btns.forEach(function(b){var el=document.createElement('button');el.className='btn'+(b[2]?' alt':'');el.textContent=b[0];el.onclick=b[1];$('ovCard').appendChild(el)});
   $('ov').classList.add('show');
 }
-function show(id){['title','game'].forEach(function(s){$(s).classList.toggle('show',s===id)});$('ov').classList.remove('show')}
+function show(id){if(id==='title')showBests();['title','game'].forEach(function(s){$(s).classList.toggle('show',s===id)});$('ov').classList.remove('show')}
 function startRound(n){
   Snd.ls=0;round=n;goal=300*(N-4)*(1+(n-1)/2);roundScore=0;timeLeft=90;newBoard();
   $('ov').classList.remove('show');busy=false;running=true;last=Date.now();hud();
 }
-function startGame(){document.documentElement.style.setProperty('--n',N);score=0;lives=3;nextUp=5000;show('game');startRound(1)}
+function startGame(){document.documentElement.style.setProperty('--n',N);bestScore=startBest=getBest(N);newRec=false;score=0;lives=3;nextUp=5000;show('game');startRound(1)}
 function endRound(){
   running=false;hud();
   if(roundScore>=goal){
@@ -237,7 +241,7 @@ function endRound(){
   }else{
     lives--;hud();Snd[lives>0?'lose':'over']();
     if(lives>0)showOv('Time’s up! ⏰','You needed '+goal+' bells and earned '+roundScore+'.<br>You lost a heart. Hearts left: '+lives,[['Try again',function(){startRound(round)}]]);
-    else{best=Math.max(best,score);showOv('Game over 🍂','Total: 🔔 '+score.toLocaleString()+' bells<br>Best this session: '+best.toLocaleString(),[['Play again',startGame],['Title',function(){show('title')},1]]);}
+    else{best=bestScore;showOv('Game over 🍂','Total: 🔔 '+score.toLocaleString()+' bells<br>'+(newRec?'🎉 New high score!':'Best for '+N+'×'+N+': '+bestScore.toLocaleString()),[['Play again',startGame],['Title',function(){show('title')},1]]);}
   }
 }
 setInterval(function(){
@@ -304,7 +308,7 @@ paint();mq.onchange=paint;
 btn.onclick=function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('cim-theme',n)}catch(e){}paint();Snd.click()};
 })();
 $('play').onclick=function(){Snd.init();Snd.click();startGame()};
-Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(b){b.onclick=function(){N=+b.dataset.n;Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(x){x.classList.toggle('on',x===b)});Snd.init();Snd.sel()}});
+Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(b){b.onclick=function(){N=+b.dataset.n;Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(x){x.classList.toggle('on',x===b)});showBests();Snd.init();Snd.sel()}});showBests();
 </script>
 </body>
 </html>
