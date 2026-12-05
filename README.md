@@ -4,17 +4,6 @@ A relaxing match-three puzzle game with a cozy island look, 90-second rounds, 3 
 
 # 🎮 [Cozy Island Match](https://jgreene510.github.io/Cozy-Island-Match/)
 
-| Title screen | Gameplay | Round clear |
-|---|---|---|
-| ![Title](screenshots/01-title.png) | ![Gameplay](screenshots/03-gameplay-10x10.png) | ![Round clear](screenshots/05-round-clear.png) |
-
-| Dark mode |
-|---|
-| ![Dark mode title](screenshots/08-title-dark.png) |
-
-| Tablet | Desktop (night mode, 12×12) |
-|---|---|
-| ![Tablet](screenshots/07-tablet-10x10.png) | ![Desktop](screenshots/06-desktop-12x12-night.png) |
 
 ## Features
 - Three board sizes: 8×8, 10×10 and 12×12
@@ -36,8 +25,6 @@ Each launch picks a new season. Rays, petals, leaves, snow and rain all animate 
 ## How to play
 See [HOW_TO_PLAY.md](HOW_TO_PLAY.md), or open the in-game page [about.html](about.html).
 
-## Run it locally
-Download the project and double-click `index.html`. That's it. No build step and no dependencies. (Fonts load from Google Fonts when online and fall back gracefully offline.)
 
 ## Files
 | File | What it is |
