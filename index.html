@@ -13,8 +13,8 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font-family:'Fredoka','Nunito','Trebuchet MS',sans-serif;color:var(--ink);background:linear-gradient(var(--sky-a),var(--sky-b) 70%,var(--grass));overflow:hidden;user-select:none;-webkit-user-select:none}
-.cloud{position:fixed;font-size:64px;opacity:.85;animation:drift 60s linear infinite;pointer-events:none}
-@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
 .screen.show{display:flex}
 .card{background:var(--card);border-radius:28px;padding:22px 26px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);max-width:92vw}
@@ -58,13 +58,11 @@ button#theme{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
-<div class="cloud" style="top:6%;animation-delay:-10s">☁️</div>
-<div class="cloud" style="top:30%;font-size:44px;animation-duration:80s;animation-delay:-40s">☁️</div>
-<div class="cloud" style="top:62%;font-size:52px;animation-duration:70s;animation-delay:-25s">☁️</div>
 
+<canvas id="sky" aria-hidden="true"></canvas>
 <div id="title" class="screen show">
   <div class="bob">🏝️</div>
-  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><button class="btn" id="play">Play</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
+  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p id="wx" style="font-size:.9rem;margin:2px 0 6px"></p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><button class="btn" id="play">Play</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
   <div class="foot">Made with AI, Directed by John Greene, Dedicated to DBG.</div>
 </div>
 
@@ -246,6 +244,58 @@ setInterval(function(){
   if(!running)return;var now=Date.now();timeLeft-=(now-last)/1000;last=now;
   if(timeLeft<=0){timeLeft=0;if(!busy)endRound()}var sc=Math.ceil(timeLeft);if(sc<=10&&sc>0&&sc!==Snd.ls){Snd.ls=sc;Snd.tick()}hud();
 },100);
+(function(){
+var cv=$('sky'),cx=cv.getContext('2d'),root=document.documentElement,W=0,H=0,D=1,last=0,T=0,flash=0;
+var SEAS={summer:'Sunny summer day',spring:'Blossom spring breeze',autumn:'Breezy autumn afternoon',winter:'Snowy winter evening',storm:'Rainy storm'};
+var ICON={summer:'☀️',spring:'🌸',autumn:'🍂',winter:'❄️',storm:'⛈️'};
+var keys=Object.keys(SEAS),prev='',season,h=location.hash.slice(1);
+try{prev=localStorage.getItem('cim-season')||''}catch(e){}
+if(SEAS[h])season=h;else do{season=keys[Math.floor(Math.random()*keys.length)]}while(season===prev);
+try{localStorage.setItem('cim-season',season)}catch(e){}
+$('wx').textContent='Island weather: '+ICON[season]+' '+SEAS[season];
+var mq=window.matchMedia('(prefers-color-scheme: dark)'),rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dark(){var t=root.getAttribute('data-theme');return t?t==='dark':mq.matches}
+function rn(a,b){return a+Math.random()*(b-a)}
+function size(){D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0)}
+var kind=season==='storm'?'rain':season==='winter'?'snow':season==='summer'?'':season;
+var CNT={rain:150,snow:90,autumn:30,spring:42},P=[],clouds=[],stars=[],i;
+size();
+for(i=0;i<(CNT[kind]||0);i++)P.push({x:rn(0,W),y:rn(0,H),z:Math.random(),ph:rn(0,6.28),c:Math.floor(rn(0,4)),a:rn(0,6.28)});
+for(i=0;i<(season==='storm'?8:6);i++)clouds.push({x:rn(-100,W),y:rn(.02,.42)*H,s:rn(.8,1.7),v:rn(6,16)*(season==='storm'?1.8:1)});
+for(i=0;i<40;i++)stars.push({x:rn(0,W),y:rn(0,H*.5),p:rn(0,6.28)});
+var nextF=rn(6,12),LC=['#e8833a','#d4572e','#f0b43c','#b5651d'],PC=['#ffc2d9','#ffd9e6','#ffb0cc','#fff0f5'];
+var TINT={summer:'',spring:'rgba(255,190,220,.12)',autumn:'rgba(255,160,70,.16)',winter:'rgba(210,228,255,.22)',storm:'rgba(50,65,95,.32)'};
+function cloud(x,y,s,col){cx.fillStyle=col;cx.beginPath();[[0,0,24],[28,-14,30],[60,-6,26],[88,4,20],[42,10,26]].forEach(function(o){cx.moveTo(x+(o[0]+o[2])*s,y+o[1]*s);cx.arc(x+o[0]*s,y+o[1]*s,o[2]*s,0,6.3)});cx.fill()}
+function flutter(pal,fall,sz,dt){P.forEach(function(p){p.y+=(fall+p.z*fall*.9)*dt;p.x+=(24+Math.sin(T*.9+p.ph)*40)*dt;p.a+=(1+p.z)*dt;if(p.y>H+10){p.y=-10;p.x=rn(-50,W)}if(p.x>W+10)p.x=-10;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a+Math.sin(T+p.ph));cx.fillStyle=pal[p.c];cx.beginPath();cx.ellipse(0,0,(4+p.z*5)*sz,(2.5+p.z*3)*sz,0,0,6.3);cx.fill();cx.restore()})}
+function frame(ts){
+  var dt=Math.min(.05,(ts-last)/1000||0)*(rm?.5:1),dk=dark(),i;last=ts;T+=dt;
+  cx.clearRect(0,0,W,H);
+  if(TINT[season]){cx.fillStyle=TINT[season];cx.fillRect(0,0,W,H)}
+  if(season==='summer'){
+    var sx=W*.2,sy=H*.09,R=Math.min(W,H)*.07;
+    if(dk)stars.forEach(function(s){cx.fillStyle='rgba(255,255,240,'+(.45+.4*Math.sin(T*2+s.p))+')';cx.fillRect(s.x,s.y,1.8,1.8)});
+    else for(i=0;i<9;i++){var a=Math.PI/2-.75+i*.19+Math.sin(T*.25+i)*.04,L=Math.max(W,H)*1.5,sp=.055;
+      cx.fillStyle='rgba(255,243,170,'+(.10+.06*Math.sin(T*.7+i*1.3))+')';cx.beginPath();cx.moveTo(sx,sy);
+      cx.lineTo(sx+Math.cos(a-sp)*L,sy+Math.sin(a-sp)*L);cx.lineTo(sx+Math.cos(a+sp)*L,sy+Math.sin(a+sp)*L);cx.closePath();cx.fill()}
+    var g=cx.createRadialGradient(sx,sy,R*.2,sx,sy,R*2.6);g.addColorStop(0,dk?'rgba(255,250,225,.55)':'rgba(255,236,140,.85)');g.addColorStop(1,'rgba(255,236,140,0)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy,R*2.6,0,6.3);cx.fill();
+    cx.fillStyle=dk?'#fff7dc':'#ffe27a';cx.beginPath();cx.arc(sx,sy,R,0,6.3);cx.fill();
+  }
+  var cc=season==='storm'?(dk?'rgba(40,48,70,.9)':'rgba(92,104,128,.92)'):season==='winter'?(dk?'rgba(120,135,165,.8)':'rgba(238,244,252,.9)'):season==='autumn'?(dk?'rgba(100,95,120,.75)':'rgba(255,240,225,.88)'):(dk?'rgba(110,125,165,.7)':'rgba(255,255,255,.92)');
+  clouds.forEach(function(c){c.x+=c.v*dt;if(c.x>W+20)c.x=-140*c.s;cloud(c.x,c.y,c.s,cc)});
+  if(kind==='rain'){cx.strokeStyle=dk?'rgba(170,195,240,.5)':'rgba(120,150,200,.55)';cx.lineWidth=1.4;cx.beginPath();
+    P.forEach(function(p){var l=10+p.z*14;p.y+=(620+p.z*520)*dt;p.x-=120*dt;if(p.y>H){p.y=-20;p.x=rn(0,W+120)}if(p.x<-20)p.x=W+20;cx.moveTo(p.x,p.y);cx.lineTo(p.x+l*.2,p.y-l)});cx.stroke()}
+  else if(kind==='snow'){cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();
+    P.forEach(function(p){var r=1.5+p.z*2.8;p.y+=(26+p.z*44)*dt;p.x+=Math.sin(T*.8+p.ph)*18*dt;if(p.y>H+5){p.y=-5;p.x=rn(0,W)}cx.moveTo(p.x+r,p.y);cx.arc(p.x,p.y,r,0,6.3)});cx.fill()}
+  else if(kind==='autumn')flutter(LC,38,1,dt);
+  else if(kind==='spring')flutter(PC,26,.7,dt);
+  if(season==='winter'){var gy=H*.93;cx.fillStyle=dk?'rgba(200,215,240,.75)':'rgba(255,255,255,.92)';cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,gy);cx.quadraticCurveTo(W*.25,gy-H*.03,W*.5,gy);cx.quadraticCurveTo(W*.75,gy+H*.03,W,gy-H*.01);cx.lineTo(W,H);cx.fill()}
+  if(season==='storm'&&!rm){if(T>nextF){flash=1;nextF=T+rn(8,16)}if(flash>0){cx.fillStyle='rgba(255,255,255,'+flash*.18+')';cx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*1.4)}}
+}
+function loop(ts){frame(ts);requestAnimationFrame(loop)}
+addEventListener('resize',size);
+requestAnimationFrame(loop);
+})();
 (function(){var root=document.documentElement,btn=$('theme'),mq=window.matchMedia('(prefers-color-scheme: dark)');
 function isDark(){var t=root.getAttribute('data-theme');return t?t==='dark':mq.matches}
 function paint(){btn.textContent=isDark()?'\u2600\ufe0f':'\ud83c\udf19';btn.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode')}
