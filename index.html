@@ -51,8 +51,9 @@ p{margin:6px 0}
 #toast{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) scale(.8);background:var(--card);padding:8px 20px;border-radius:999px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.15);opacity:0;transition:.25s;z-index:20;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) scale(1)}
 #ov{background:rgba(0,0,0,.35);z-index:10}
+button#theme{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .sizes{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}.sz{font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:999px;padding:.45em 1em;background:var(--cell);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}.sz.on{background:var(--pink);color:#5a2236}
-#mute{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer;z-index:30}
+#mute,#theme{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer;z-index:30}
 @media (prefers-reduced-motion:reduce){.cloud,.bob,.pill.low{animation:none}}
 </style>
 </head>
@@ -80,6 +81,7 @@ p{margin:6px 0}
 <div id="ov" class="screen"><div class="card" id="ovCard"></div></div>
 <div id="toast"></div>
 <button id="mute" aria-label="Toggle sound" onclick="Snd.toggle()">🔊</button>
+<button id="theme" aria-label="Switch theme">🌙</button>
 
 <script>
 var Snd=(function(){
@@ -244,6 +246,13 @@ setInterval(function(){
   if(!running)return;var now=Date.now();timeLeft-=(now-last)/1000;last=now;
   if(timeLeft<=0){timeLeft=0;if(!busy)endRound()}var sc=Math.ceil(timeLeft);if(sc<=10&&sc>0&&sc!==Snd.ls){Snd.ls=sc;Snd.tick()}hud();
 },100);
+(function(){var root=document.documentElement,btn=$('theme'),mq=window.matchMedia('(prefers-color-scheme: dark)');
+function isDark(){var t=root.getAttribute('data-theme');return t?t==='dark':mq.matches}
+function paint(){btn.textContent=isDark()?'\u2600\ufe0f':'\ud83c\udf19';btn.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode')}
+try{var sv=localStorage.getItem('cim-theme');if(sv)root.setAttribute('data-theme',sv)}catch(e){}
+paint();mq.onchange=paint;
+btn.onclick=function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('cim-theme',n)}catch(e){}paint();Snd.click()};
+})();
 $('play').onclick=function(){Snd.init();Snd.click();startGame()};
 Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(b){b.onclick=function(){N=+b.dataset.n;Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(x){x.classList.toggle('on',x===b)});Snd.init();Snd.sel()}});
 </script>
