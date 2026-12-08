@@ -7,10 +7,30 @@
 5. **Watch your hearts.** You start with **3 ❤️**. If time runs out and you haven't hit the goal, you lose one heart and retry that round. At 0 hearts, the game is over.
 6. **Earn 1-ups.** You gain a heart every **5,000** total bells.
 
-| Board | Round 1 goal | Goal increase per round |
-|-------|--------------|-------------------------|
-| 8×8   | 1,200        | +600                    |
-| 10×10 | 1,800        | +900                    |
-| 12×12 | 2,400        | +1,200                  |
+| Board | Level 1 goal | Added each level (2-10) | Added each level (11+) |
+|-------|--------------|-------------------------|------------------------|
+| 8×8   | 1,200        | +600                    | +120                   |
+| 10×10 | 1,800        | +900                    | +180                   |
+| 12×12 | 2,400        | +1,200                  | +240                   |
 
-**Extras:** if no moves are left the board reshuffles on its own, and the 🔊 button in the corner mutes the music and sound effects.
+Goals climb steadily through level 10, then ease off so later levels stay winnable.
+
+## Power-ups (level 11 and up)
+From level 11, some fruit tiles show a small badge in the corner. **Match one** (swap it into a line of 3 or more) to set it off. Each one also earns 150 bonus bells.
+
+| Badge | Power-up | What it does |
+|-------|----------|--------------|
+| 💣 | Bomb | Blasts up, down, left and right: 4 tiles each way on 8×8 and 10×10, 5 on 12×12. Bombs caught in a blast go off too. |
+| ⏱️ | Clock | Adds 30 seconds (the clock can't go above 120). |
+| ⭐ | Star | Clears every tile of the same fruit on the board. |
+| 🌬️ | Wind | Clears a whole row or a whole column. |
+| 💰 | Bell bag | Doubles all bells for 10 seconds. |
+| 🧊 | Freeze | Stops the clock for 5 seconds. |
+
+Power-ups drop in at random, and there are never more than 4 on the board at once.
+
+**Extras:** if no moves are left the board reshuffles on its own, the 🔊 button in the corner mutes the music and sound effects, and the 🌙/☀️ button above it switches between dark and light mode.
+
+**Weather:** the sky changes every time you launch: sunny, spring blossoms, autumn leaves, snow or a rainy storm. It's just for looks and doesn't affect the game.
+
+**High scores:** the game remembers your best score for each board size on your device, shows it under your bells while you play, and celebrates when you beat it. Scores are saved in your browser, so they don't follow you to another device, and clearing your browser data erases them.
