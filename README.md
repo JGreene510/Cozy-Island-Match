@@ -41,8 +41,6 @@ Each launch picks a new season. Rays, petals, leaves, snow and rain all animate 
 |---|---|---|---|---|
 | ![Summer](screenshots/09-weather-summer.png) | ![Spring](screenshots/10-weather-spring.png) | ![Autumn](screenshots/11-weather-autumn.png) | ![Winter](screenshots/12-weather-winter.png) | ![Storm](screenshots/13-weather-storm.png) |
 
-Want to see a specific one? Add it to the link, for example `.../Cozy-Island-Match/#winter` (also `#summer`, `#spring`, `#autumn`, `#storm`).
-
 ## How to play
 See [HOW_TO_PLAY.md](HOW_TO_PLAY.md), or open the in-game page [about.html](about.html).
 
