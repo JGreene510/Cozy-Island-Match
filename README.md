@@ -63,7 +63,6 @@ See [HOW\_TO\_PLAY.md](HOW_TO_PLAY.md), or open the in-game page [about.html](ab
 | `index.html` | The entire game (HTML, CSS and JavaScript in one file) |
 | `about.html` | About and how-to-play page |
 | `HOW_TO_PLAY.md` | How to play, in Markdown |
-| `GITHUB_GUIDE.md` | How to publish this on GitHub |
 | `screenshots/` | Images used in this README |
 | `LICENSE` | MIT License |
 
