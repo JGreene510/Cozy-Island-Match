@@ -46,12 +46,6 @@ Want to see a specific one? Add it to the link, for example `.../Cozy-Island-Mat
 ## How to play
 See [HOW_TO_PLAY.md](HOW_TO_PLAY.md), or open the in-game page [about.html](about.html).
 
-## Run it locally
-Download the project and double-click `index.html`. That's it. No build step and no dependencies. (Fonts load from Google Fonts when online and fall back gracefully offline.)
-
-## Put it on GitHub
-Step-by-step instructions for beginners are in [GITHUB_GUIDE.md](GITHUB_GUIDE.md).
-
 ## Files
 | File | What it is |
 |---|---|
