@@ -36,3 +36,17 @@ Power-ups drop in at random, and there are never more than 4 on the board at onc
 **High scores:** the game remembers your best score for each board size on your device, shows it under your bells while you play, and celebrates when you beat it. Scores are saved in your browser, so they don't follow you to another device, and clearing your browser data erases them.
 
 **Pause:** tap the ⏸️ button next to your hearts (or press Esc or P on a keyboard) to stop the clock. The game also pauses by itself if you switch to another tab or app. Tap Resume to carry on.
+
+## Passwords (pick up where you left off)
+The game gives you a 12-character password that remembers your **board size, round, hearts and total bells**, like `91C8-BF01-6D90`.
+
+**Where to find one**
+- When you clear a round, for the *next* round (with the hearts you have).
+- On the pause screen, to restart the *current* round (with the hearts and bells you had when it began).
+- On the game over screen, to try the round you lost again with 3 hearts.
+
+Tap **Copy password** or press and hold the code to copy it, and write it down somewhere safe.
+
+**To use one:** on the title screen tap **Enter password**, type the code (capitals, dashes and spaces don't matter), and tap **Continue**. If you mistype a character, the game says the code isn't right instead of loading the wrong level.
+
+The passwords are for fun and are not cheat-proof. Anyone determined enough could work out how to make their own.

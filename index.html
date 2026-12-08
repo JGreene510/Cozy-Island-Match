@@ -59,6 +59,10 @@ p{margin:6px 0}
 #ov{background:rgba(0,0,0,.35);z-index:10;overflow-y:auto}
 #ov.blur{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #pause{flex:0 0 54px;border:0;cursor:pointer;font:inherit;font-size:1.3rem;color:inherit;padding:0}
+.btn.sm{font-size:1rem;padding:.45em 1.3em}
+.code{display:inline-block;margin-top:4px;padding:.25em .7em;border-radius:14px;background:var(--cell);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.3rem;letter-spacing:.08em;-webkit-user-select:all;user-select:all}
+#pwIn{font:inherit;font-size:clamp(1rem,5vw,1.2rem);letter-spacing:.04em;text-align:center;text-transform:uppercase;padding:.4em;margin-top:8px;border-radius:14px;border:2px solid var(--board);background:var(--cell);color:var(--ink);width:min(15em,72vw);-webkit-user-select:text;user-select:text}
+#pwErr{min-height:1.4em;color:#d6455f;font-size:.9rem;margin-top:6px;font-weight:600}
 button#theme{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .sizes{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}.sz{font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:999px;padding:.45em 1em;background:var(--cell);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}.sz.on{background:var(--pink);color:#5a2236}
 #mute,#theme{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer;z-index:30}
@@ -70,7 +74,7 @@ button#theme{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="title" class="screen show">
   <div class="bob">🏝️</div>
-  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p id="wx" style="font-size:.9rem;margin:2px 0 6px"></p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><p id="bests" style="font-size:.85rem;margin:2px 0 4px;opacity:.85"></p><button class="btn" id="play">Play</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
+  <div class="card"><h1>Cozy Island Match</h1><p>Swap fruit, match three, earn bells.</p><p id="wx" style="font-size:.9rem;margin:2px 0 6px"></p><p>Board size</p><div class="sizes"><button class="sz" data-n="8">8×8</button><button class="sz on" data-n="10">10×10</button><button class="sz" data-n="12">12×12</button></div><p id="bests" style="font-size:.85rem;margin:2px 0 4px;opacity:.85"></p><button class="btn" id="play">Play</button><br><button class="btn alt sm" id="pwBtn">Enter password</button><p style="font-size:.95rem"><a href="about.html" style="color:inherit">About &amp; how to play</a></p></div>
   <div class="foot">Made with AI, Directed by John Greene, Dedicated to DBG.</div>
 </div>
 
@@ -174,6 +178,35 @@ function applyFx(fx){
     else if(e.p==='bag'){bagT=10;Snd.bag();toast('Double bells for 10s 💰')}
     else if(e.p==='freeze'){freezeT=5;Snd.freeze();toast('Time frozen for 5s 🧊')}
   });hud()}
+var rs={s:0,l:3};
+function pwHash(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
+function codeFor(level,lv,sc){
+  var sz=N===8?0:N===10?1:2,L=Math.min(level,255),H=Math.max(1,Math.min(lv,15)),S=Math.min(Math.floor(sc/10),1048575);
+  var d=sz*4294967296+L*16777216+H*1048576+S;
+  var c=pwHash('cozy-isle:'+d)&16383,kl=pwHash('k1:'+c),kh=pwHash('k2:'+c)&3;
+  var e=((Math.floor(d/4294967296)^kh)*4294967296)+(((d%4294967296)^kl)>>>0);
+  var h=('00000000000'+(e*16384+c).toString(16)).slice(-12).toUpperCase();
+  return h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8)}
+function decodeCode(str){
+  var h=String(str||'').replace(/[^0-9a-fA-F]/g,'');if(h.length!==12)return null;
+  var v=parseInt(h,16),c=v%16384,e=Math.floor(v/16384),kl=pwHash('k1:'+c),kh=pwHash('k2:'+c)&3;
+  var d=((Math.floor(e/4294967296)^kh)*4294967296)+(((e%4294967296)^kl)>>>0);
+  if((pwHash('cozy-isle:'+d)&16383)!==c)return null;
+  var sz=Math.floor(d/4294967296),L=Math.floor(d/16777216)%256,H=Math.floor(d/1048576)%16,S=d%1048576;
+  if(sz>2||L<1||H<1)return null;
+  return{n:[8,10,12][sz],level:L,lives:H,score:S*10}}
+function codeBox(level,lv,sc,label){return '<br><br><small>'+(label||'Password for round '+level)+'</small><br><span class="code">'+codeFor(level,lv,sc)+'</span>'}
+function copyCode(c){var fail=function(){toast('Press and hold the code to copy it')};try{navigator.clipboard.writeText(c).then(function(){toast('Password copied 📋')},fail)}catch(e){fail()}}
+function useCode(){
+  var r=decodeCode($('pwIn').value);
+  if(!r){$('pwErr').textContent='Hmm, that code isn’t right. Check it and try again.';Snd.bad();return}
+  N=r.n;Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(x){x.classList.toggle('on',+x.dataset.n===N)});
+  document.documentElement.style.setProperty('--n',N);bestScore=startBest=getBest(N);newRec=false;
+  score=r.score;lives=r.lives;nextUp=(Math.floor(score/5000)+1)*5000;show('game');startRound(r.level);toast('Welcome back! Round '+r.level)}
+function enterPw(){
+  Snd.init();Snd.click();
+  showOv('Enter password 🔑','Type the 12-character code from your last game.<br><input id="pwIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX"><div id="pwErr"></div>',[['Continue',useCode],['Cancel',function(){$('ov').classList.remove('show')},1]]);
+  setTimeout(function(){var i=$('pwIn');if(i)i.focus()},60)}
 var bestScore=0,startBest=0,newRec=false;
 function getBest(n){try{return +localStorage.getItem('cim-best-'+n)||0}catch(e){return 0}}
 function setBest(n,v){try{localStorage.setItem('cim-best-'+n,v)}catch(e){}}
@@ -279,18 +312,18 @@ function showOv(title,msg,btns){
 }
 function show(id){if(id==='title')showBests();['title','game'].forEach(function(s){$(s).classList.toggle('show',s===id)});$('ov').classList.remove('show','blur')}
 function startRound(n){
-  Snd.ls=0;freezeT=0;bagT=0;round=n;goal=goalFor(n);roundScore=0;timeLeft=90;newBoard();seedPower();
+  rs={s:score,l:lives};Snd.ls=0;freezeT=0;bagT=0;round=n;goal=goalFor(n);roundScore=0;timeLeft=90;newBoard();seedPower();
   $('ov').classList.remove('show','blur');busy=false;paused=false;running=true;last=Date.now();hud();
 }
 function startGame(){document.documentElement.style.setProperty('--n',N);bestScore=startBest=getBest(N);newRec=false;score=0;lives=3;nextUp=5000;show('game');if(seenTips){startRound(1)}else{seenTips=true;try{localStorage.setItem('cim-tips','1')}catch(e){}newBoard();hud();showOv('Power-ups! ✨',TIPS,[['Let’s play',function(){startRound(1)}]])}}
 function endRound(){
   running=false;hud();
   if(roundScore>=goal){
-    Snd.win();showOv('Round clear! 🎉','You earned '+roundScore+' bells this round.<br>Next goal: '+goalFor(round+1)+' bells.',[['Next round',function(){startRound(round+1)}]]);
+    Snd.win();showOv('Round clear! 🎉','You earned '+roundScore+' bells this round.<br>Next goal: '+goalFor(round+1)+' bells.'+codeBox(round+1,lives,score),[['Next round',function(){startRound(round+1)}],['Copy password',function(){copyCode(codeFor(round+1,lives,score))},1]]);
   }else{
     lives--;hud();Snd[lives>0?'lose':'over']();
     if(lives>0)showOv('Time’s up! ⏰','You needed '+goal+' bells and earned '+roundScore+'.<br>You lost a heart. Hearts left: '+lives,[['Try again',function(){startRound(round)}]]);
-    else{best=bestScore;showOv('Game over 🍂','Total: 🔔 '+score.toLocaleString()+' bells<br>'+(newRec?'🎉 New high score!':'Best for '+N+'×'+N+': '+bestScore.toLocaleString()),[['Play again',startGame],['Title',function(){show('title')},1]]);}
+    else{best=bestScore;showOv('Game over 🍂','Total: 🔔 '+score.toLocaleString()+' bells<br>'+(newRec?'🎉 New high score!':'Best for '+N+'×'+N+': '+bestScore.toLocaleString())+codeBox(round,3,rs.s,'Continue this round with 3 hearts'),[['Play again',startGame],['Copy password',function(){copyCode(codeFor(round,3,rs.s))},1],['Title',function(){show('title')},1]]);}
   }
 }
 setInterval(function(){
@@ -353,7 +386,7 @@ var paused=false;
 function pauseGame(){
   if(!running||paused||timeLeft<=0)return;
   paused=true;$('ov').classList.add('blur');
-  showOv('Paused ⏸️','Take a breather. The clock is stopped.',[['Resume',resumeGame],['Quit to title',function(){running=false;paused=false;Snd.hold(false);show('title')},1]]);
+  showOv('Paused ⏸️','Take a breather. The clock is stopped.'+codeBox(round,rs.l,rs.s,'Password to restart this round'),[['Resume',resumeGame],['Copy password',function(){copyCode(codeFor(round,rs.l,rs.s))},1],['Quit to title',function(){running=false;paused=false;Snd.hold(false);show('title')},1]]);
   Snd.hold(true)}
 function resumeGame(){if(!paused)return;paused=false;last=Date.now();$('ov').classList.remove('show','blur');Snd.hold(false);Snd.click()}
 (function(){var pb=document.createElement('button');pb.id='pause';pb.className='pill';pb.setAttribute('aria-label','Pause game');pb.textContent='⏸️';document.querySelector('.hud').appendChild(pb);pb.onclick=pauseGame;
@@ -367,6 +400,7 @@ paint();mq.onchange=paint;
 btn.onclick=function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('cim-theme',n)}catch(e){}paint();Snd.click()};
 })();
 $('play').onclick=function(){Snd.init();Snd.click();startGame()};
+$('pwBtn').onclick=enterPw;
 Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(b){b.onclick=function(){N=+b.dataset.n;Array.prototype.forEach.call(document.querySelectorAll('.sz'),function(x){x.classList.toggle('on',x===b)});showBests();Snd.init();Snd.sel()}});showBests();
 </script>
 </body>
