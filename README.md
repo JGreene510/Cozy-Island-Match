@@ -2,8 +2,7 @@
 
 A relaxing match-three puzzle game with a cozy island look, 90-second rounds, 3 hearts, and a 1-up every 5,000 bells. Music and sound effects are generated live in your browser.
 
-**▶ Play it:** `https://YOUR-USERNAME.github.io/cozy-island-match/` *(replace YOUR-USERNAME after you follow [GITHUB_GUIDE.md](GITHUB_GUIDE.md))*
-
+**▶ Play it:** `https://jgreene510.github.io/cozy-island-match/`
 | Title screen | Gameplay | Round clear |
 |---|---|---|
 | ![Title](screenshots/01-title.png) | ![Gameplay](screenshots/03-gameplay-10x10.png) | ![Round clear](screenshots/05-round-clear.png) |
@@ -42,16 +41,8 @@ Each launch picks a new season. Rays, petals, leaves, snow and rain all animate 
 |---|---|---|---|---|
 | ![Summer](screenshots/09-weather-summer.png) | ![Spring](screenshots/10-weather-spring.png) | ![Autumn](screenshots/11-weather-autumn.png) | ![Winter](screenshots/12-weather-winter.png) | ![Storm](screenshots/13-weather-storm.png) |
 
-Want to see a specific one? Add it to the link, for example `.../Cozy-Island-Match/#winter` (also `#summer`, `#spring`, `#autumn`, `#storm`).
-
 ## How to play
 See [HOW_TO_PLAY.md](HOW_TO_PLAY.md), or open the in-game page [about.html](about.html).
-
-## Run it locally
-Download the project and double-click `index.html`. That's it. No build step and no dependencies. (Fonts load from Google Fonts when online and fall back gracefully offline.)
-
-## Put it on GitHub
-Step-by-step instructions for beginners are in [GITHUB_GUIDE.md](GITHUB_GUIDE.md).
 
 ## Files
 | File | What it is |
@@ -59,7 +50,6 @@ Step-by-step instructions for beginners are in [GITHUB_GUIDE.md](GITHUB_GUIDE.md
 | `index.html` | The entire game (HTML, CSS and JavaScript in one file) |
 | `about.html` | About and how-to-play page |
 | `HOW_TO_PLAY.md` | How to play, in Markdown |
-| `GITHUB_GUIDE.md` | How to publish this on GitHub |
 | `screenshots/` | Images used in this README |
 | `LICENSE` | MIT License |
 
