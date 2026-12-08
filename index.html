@@ -144,11 +144,12 @@ var freezeT=0,bagT=0;
 var PI={bomb:'💣',clock:'⏱️',star:'⭐',wind:'🌬️',bag:'💰',freeze:'🧊'};
 var FXI={bomb:'💥',star:'🌟',wind:'🌬️',clock:'⏱️',bag:'💰',freeze:'🧊'};
 var PWL=['bomb','bomb','bomb','bomb','bomb','bomb','bomb','star','star','star','wind','wind','wind','bag','bag','bag','freeze','freeze','clock','clock'];
-var LEGEND='<br><br>✨ <b>Power-ups unlock next round!</b><small><br>💣 Bomb: blasts 4-5 tiles each way<br>⏱️ Clock: +30 seconds<br>⭐ Star: clears every tile of its fruit<br>🌬️ Wind: clears a row or column<br>💰 Bell bag: double bells for 10s<br>🧊 Freeze: stops the clock for 5s<br>Match a power-up tile to set it off!</small>';
-function goalFor(n){return 300*(N-4)*(1+(Math.min(n,10)-1)/2+Math.max(0,n-10)/10)}
+var seenTips=false;try{seenTips=!!localStorage.getItem('cim-tips')}catch(e){}
+var TIPS='Tiles with a badge are power-ups. Match one to set it off!<small><br>💣 Bomb: blasts 4-5 tiles each way<br>⏱️ Clock: +30 seconds<br>⭐ Star: clears every tile of its fruit<br>🌬️ Wind: clears a row or column<br>💰 Bell bag: double bells for 10s<br>🧊 Freeze: stops the clock for 5s<br>Match a power-up tile to set it off!</small>';
+function goalFor(n){return 300*(N-4)*(1+(Math.min(n,9)-1)/2+Math.max(0,n-9)/20)}
 function setPower(o,p){o.p=p;o.el.querySelector('.t').classList.add('pu');var b=document.createElement('span');b.className='pw';b.textContent=PI[p];o.el.appendChild(b)}
 function maybePower(o){
-  if(round<11||Math.random()>.04)return;var n=0,hasClock=false,r,c,g;
+  if(Math.random()>.04)return;var n=0,hasClock=false,r,c,g;
   for(r=0;r<N;r++)for(c=0;c<N;c++){g=grid[r]&&grid[r][c];if(g&&g.p){n++;if(g.p==='clock')hasClock=true}}
   if(n>=4)return;var p=PWL[Math.floor(Math.random()*PWL.length)];if(p==='clock'&&hasClock)p='bomb';setPower(o,p)}
 function seedPower(){var r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);setPower(grid[r][c],'bomb')}
@@ -278,14 +279,14 @@ function showOv(title,msg,btns){
 }
 function show(id){if(id==='title')showBests();['title','game'].forEach(function(s){$(s).classList.toggle('show',s===id)});$('ov').classList.remove('show','blur')}
 function startRound(n){
-  Snd.ls=0;freezeT=0;bagT=0;round=n;goal=goalFor(n);roundScore=0;timeLeft=90;newBoard();if(n>=11)seedPower();
+  Snd.ls=0;freezeT=0;bagT=0;round=n;goal=goalFor(n);roundScore=0;timeLeft=90;newBoard();seedPower();
   $('ov').classList.remove('show','blur');busy=false;paused=false;running=true;last=Date.now();hud();
 }
-function startGame(){document.documentElement.style.setProperty('--n',N);bestScore=startBest=getBest(N);newRec=false;score=0;lives=3;nextUp=5000;show('game');startRound(1)}
+function startGame(){document.documentElement.style.setProperty('--n',N);bestScore=startBest=getBest(N);newRec=false;score=0;lives=3;nextUp=5000;show('game');if(seenTips){startRound(1)}else{seenTips=true;try{localStorage.setItem('cim-tips','1')}catch(e){}newBoard();hud();showOv('Power-ups! ✨',TIPS,[['Let’s play',function(){startRound(1)}]])}}
 function endRound(){
   running=false;hud();
   if(roundScore>=goal){
-    Snd.win();showOv('Round clear! 🎉','You earned '+roundScore+' bells this round.<br>Next goal: '+goalFor(round+1)+' bells.'+(round===10?LEGEND:''),[['Next round',function(){startRound(round+1)}]]);
+    Snd.win();showOv('Round clear! 🎉','You earned '+roundScore+' bells this round.<br>Next goal: '+goalFor(round+1)+' bells.',[['Next round',function(){startRound(round+1)}]]);
   }else{
     lives--;hud();Snd[lives>0?'lose':'over']();
     if(lives>0)showOv('Time’s up! ⏰','You needed '+goal+' bells and earned '+roundScore+'.<br>You lost a heart. Hearts left: '+lives,[['Try again',function(){startRound(round)}]]);

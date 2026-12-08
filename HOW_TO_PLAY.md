@@ -7,16 +7,16 @@
 5. **Watch your hearts.** You start with **3 ❤️**. If time runs out and you haven't hit the goal, you lose one heart and retry that round. At 0 hearts, the game is over.
 6. **Earn 1-ups.** You gain a heart every **5,000** total bells.
 
-| Board | Level 1 goal | Added each level (2-10) | Added each level (11+) |
-|-------|--------------|-------------------------|------------------------|
-| 8×8   | 1,200        | +600                    | +120                   |
-| 10×10 | 1,800        | +900                    | +180                   |
-| 12×12 | 2,400        | +1,200                  | +240                   |
+| Board | Level 1 goal | Added each level (2-9) | Added each level (10+) |
+|-------|--------------|------------------------|------------------------|
+| 8×8   | 1,200        | +600                   | +60                    |
+| 10×10 | 1,800        | +900                   | +90                    |
+| 12×12 | 2,400        | +1,200                 | +120                   |
 
-Goals climb steadily through level 10, then ease off so later levels stay winnable.
+Goals climb steadily through level 9, then level off almost completely, so later levels stay winnable.
 
-## Power-ups (level 11 and up)
-From level 11, some fruit tiles show a small badge in the corner. **Match one** (swap it into a line of 3 or more) to set it off. Each one also earns 150 bonus bells.
+## Power-ups
+From the very first round, some fruit tiles show a small badge in the corner. **Match one** (swap it into a line of 3 or more) to set it off. Each one also earns 150 bonus bells.
 
 | Badge | Power-up | What it does |
 |-------|----------|--------------|
@@ -34,3 +34,5 @@ Power-ups drop in at random, and there are never more than 4 on the board at onc
 **Weather:** the sky changes every time you launch: sunny, spring blossoms, autumn leaves, snow or a rainy storm. It's just for looks and doesn't affect the game.
 
 **High scores:** the game remembers your best score for each board size on your device, shows it under your bells while you play, and celebrates when you beat it. Scores are saved in your browser, so they don't follow you to another device, and clearing your browser data erases them.
+
+**Pause:** tap the ⏸️ button next to your hearts (or press Esc or P on a keyboard) to stop the clock. The game also pauses by itself if you switch to another tab or app. Tap Resume to carry on.
