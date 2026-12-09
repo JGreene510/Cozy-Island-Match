@@ -29,10 +29,12 @@ p{margin:6px 0}
 .foot{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:.95rem;padding:0 64px}
 #game{justify-content:flex-start;padding-top:12px;overflow-y:auto}
 #game>*{flex-shrink:0}
-.hud{display:flex;gap:8px;width:var(--w)}
-.pill{flex:1;background:var(--card);border-radius:20px;padding:6px 10px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:700;font-size:1.15rem}
-.pill small{display:block;font-weight:400;font-size:.7rem;opacity:.75}
+.hud{display:flex;gap:8px;width:var(--w);height:68px}
+.hud .pill:first-child{flex:1.6}
+.pill{flex:1;min-width:0;white-space:nowrap;line-height:1.2;background:var(--card);border-radius:20px;padding:6px 10px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:700;font-size:1.15rem}
+.pill small{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:.7rem;opacity:.75}
 .pill.low{color:#e0455f;animation:bob 1s infinite}
+@media (max-width:359px){.hud{gap:5px}.pill{padding:6px 4px;font-size:1rem}.pill small{font-size:.62rem}}
 .goal{width:var(--w);background:var(--card);border-radius:999px;height:22px;position:relative;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 #bar{height:100%;width:0;background:linear-gradient(90deg,#ffd35c,#ffb347);transition:width .3s}
 #goalTxt{position:absolute;inset:0;text-align:center;font-size:.8rem;line-height:22px;font-weight:600}
@@ -207,6 +209,7 @@ function enterPw(){
   Snd.init();Snd.click();
   showOv('Enter password 🔑','Type the 12-character code from your last game.<br><input id="pwIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX"><div id="pwErr"></div>',[['Continue',useCode],['Cancel',function(){$('ov').classList.remove('show')},1]]);
   setTimeout(function(){var i=$('pwIn');if(i)i.focus()},60)}
+function fitScore(){var e=$('score'),p=e.parentElement;if(!p.clientWidth||fitScore.last===e.textContent+'|'+p.clientWidth)return;var fs=1.15;p.style.fontSize=fs+'rem';while(p.scrollWidth>p.clientWidth&&fs>.6){fs-=.05;p.style.fontSize=fs+'rem'}fitScore.last=e.textContent+'|'+p.clientWidth}
 var bestScore=0,startBest=0,newRec=false;
 function getBest(n){try{return +localStorage.getItem('cim-best-'+n)||0}catch(e){return 0}}
 function setBest(n,v){try{localStorage.setItem('cim-best-'+n,v)}catch(e){}}
@@ -242,7 +245,7 @@ function hasMove(){
 }
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},1700)}
 function hud(){
-  $('score').textContent=score.toLocaleString();$('best').textContent=bestScore.toLocaleString();$('lives').textContent=lives;$('time').textContent=Math.ceil(timeLeft);$('tl').textContent=freezeT>0?'❄️ Frozen '+Math.ceil(freezeT):'Time';$('bl').textContent=bagT>0?'💰 ×2 '+Math.ceil(bagT)+'s':'Bells';
+  $('score').textContent=score.toLocaleString();$('best').textContent=bestScore.toLocaleString();fitScore();$('lives').textContent=lives;$('time').textContent=Math.ceil(timeLeft);$('tl').textContent=freezeT>0?'❄️ Frozen '+Math.ceil(freezeT):'Time';$('bl').textContent=bagT>0?'💰 ×2 '+Math.ceil(bagT)+'s':'Bells';
   $('timePill').classList.toggle('low',timeLeft<=10&&running);
   $('bar').style.width=Math.min(100,roundScore/goal*100)+'%';
   $('goalTxt').textContent='Round '+round+' goal: '+Math.min(roundScore,goal)+' / '+goal+' bells';
